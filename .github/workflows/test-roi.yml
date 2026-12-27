@@ -11,3 +11,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: node --check assets/roi.js && node tests/roi.cjs
+      - name: Build exact five Jekyll pages for PR QA (no deployment)
+        if: github.event_name == 'pull_request'
+        uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697
+        with:
+          source: ./
+          destination: ./_site
+      - name: Verify generated locale links and control defaults
+        if: github.event_name == 'pull_request'
+        run: node tests/roi-rendered.cjs _site
